@@ -1,0 +1,42 @@
+name: 构建 Windows EXE
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: pip install pyinstaller -r requirements.txt
+
+      - name: 安装 Playwright 浏览器（可选 Chromium）
+        run: python -m playwright install chromium || true
+        continue-on-error: true
+
+      - name: 打包 EXE
+        run: |
+          pyinstaller --onefile --console --name 无印豆包 `
+            --add-data "index.html;." `
+            --add-data "icons;icons" `
+            --add-data "static;static" `
+            --hidden-import=uvicorn.logging `
+            --hidden-import=uvicorn.loops.auto `
+            --hidden-import=uvicorn.protocols.http.auto `
+            --hidden-import=uvicorn.protocols.http.h11_impl `
+            --hidden-import=uvicorn.lifespan.on `
+            desktop_app.py
+
+      - name: 上传 EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: 无印豆包
+          path: dist/无印豆包.exe

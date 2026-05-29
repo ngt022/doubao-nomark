@@ -14,6 +14,8 @@ app = FastAPI(title="无印豆包 API", description="从豆包|千问对话链�
 
 if os.path.exists("icons"):
     app.mount("/icons", StaticFiles(directory="icons"), name="icons")
+if os.path.exists("static"):
+    app.mount("/static", StaticFiles(directory="static"), name="static")
 
 app.add_middleware(
     CORSMiddleware,
